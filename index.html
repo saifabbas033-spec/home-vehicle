@@ -41,10 +41,12 @@
       background: #1e293b; border-radius: 14px; padding: 16px;
       border: 1px solid #334155; margin-bottom: 16px;
     }
-    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-    .stat-box { background: #0f172a; padding: 10px 6px; border-radius: 10px; text-align: center; }
-    .stat-box .label { font-size: 10px; color: #94a3b8; }
-    .stat-box .value { font-size: 15px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
+    .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #0f172a; padding: 10px 8px; border-radius: 10px; text-align: center; border: 1px solid #1e293b; }
+    .stat-box .label { font-size: 11px; color: #94a3b8; }
+    .stat-box .value { font-size: 16px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
+    .stat-box.total-box { border-color: #10b981; background: rgba(16, 185, 129, 0.08); }
+    .stat-box.total-box .value { color: #34d399; }
     .live-meter {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
       background: #1e293b; border: 1px solid #334155; border-radius: 10px;
@@ -181,6 +183,10 @@
       <div class="stat-box">
         <div class="label">Avg Mileage</div>
         <div class="value" id="avgMileage">-- km/L</div>
+      </div>
+      <div class="stat-box total-box">
+        <div class="label">Total Spend</div>
+        <div class="value" id="grandTotalSpend">₹0</div>
       </div>
       <div class="stat-box">
         <div class="label">Fuel Spend</div>
@@ -758,6 +764,7 @@
 
       document.getElementById("totalSpend").textContent = "₹" + totalSpend.toFixed(0);
       document.getElementById("totalServiceSpend").textContent = "₹" + totalServiceSpend.toFixed(0);
+      document.getElementById("grandTotalSpend").textContent = "₹" + (totalSpend + totalServiceSpend).toFixed(0);
       document.getElementById("avgMileage").textContent =
         totalLit > 0 ? (totalKm / totalLit).toFixed(2) + " km/L" : "-- km/L";
 
