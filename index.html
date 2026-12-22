@@ -45,6 +45,13 @@
     .stat-box { background: #0f172a; padding: 10px 6px; border-radius: 10px; text-align: center; }
     .stat-box .label { font-size: 10px; color: #94a3b8; }
     .stat-box .value { font-size: 15px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
+    .live-meter {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #1e293b; border: 1px solid #334155; border-radius: 10px;
+      padding: 8px 12px; margin-bottom: 12px;
+    }
+    .live-meter label { margin: 0; font-size: 12px; color: #38bdf8; font-weight: 600; white-space: nowrap; }
+    .live-meter input { width: 130px; padding: 6px 10px; font-size: 14px; text-align: right; }
     .reminders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     .rem-box {
       background: #0f172a; padding: 10px 6px; border-radius: 10px; border: 1px solid #334155;
@@ -172,6 +179,11 @@
         <div class="label">Service Spend</div>
         <div class="value" id="totalServiceSpend">₹0</div>
       </div>
+    </div>
+
+    <div class="live-meter">
+      <label for="liveMeterKm">🏍️ Aaj ka Meter KM</label>
+      <input type="number" id="liveMeterKm" placeholder="e.g. 66020" oninput="onLiveMeterInput()" />
     </div>
 
     <div class="reminders">
@@ -353,9 +365,16 @@
 
     function onVehicleChange() {
       currentVehicle = document.getElementById("vehicleSelect").value;
+      document.getElementById("liveMeterKm").value = "";
       document.getElementById("fStatus").textContent = "";
       document.getElementById("sStatus").textContent = "";
       renderCurrentVehicle();
+    }
+
+    function onLiveMeterInput() {
+      const fuel = allFuelData.filter(r => (r.vehicle || "CT 110 X") === currentVehicle);
+      const service = allServiceData.filter(r => (r.vehicle || "CT 110 X") === currentVehicle);
+      updateReminders(fuel, service);
     }
 
     function updateCalc() {
@@ -418,15 +437,21 @@
       document.getElementById("oilRemTitle").textContent = `🛢️ Oil Change (${cfg.oilInterval.toLocaleString()} km)`;
       document.getElementById("srvRemTitle").textContent = `🔧 Full Service (${cfg.serviceInterval.toLocaleString()} km)`;
 
+      const manualMeter = parseFloat(document.getElementById("liveMeterKm").value) || 0;
+
       let currentKm = 0;
-      fuel.forEach(r => {
-        const c = Number(r.closing_km) || 0;
-        if (c > currentKm) currentKm = c;
-      });
-      service.forEach(r => {
-        const m = Number(r.meter_km) || 0;
-        if (m > currentKm) currentKm = m;
-      });
+      if (manualMeter > 0) {
+        currentKm = manualMeter;
+      } else {
+        fuel.forEach(r => {
+          const c = Number(r.closing_km) || 0;
+          if (c > currentKm) currentKm = c;
+        });
+        service.forEach(r => {
+          const m = Number(r.meter_km) || 0;
+          if (m > currentKm) currentKm = m;
+        });
+      }
 
       let lastOilKm = 0;
       let lastSrvKm = 0;
@@ -497,19 +522,24 @@
         const lastFuel = fuel[fuel.length - 1];
         const targetKm = Number(lastFuel.closing_km) || 0;
         const ranKm = Number(lastFuel.km) || 0;
-        const fuelLeft = targetKm - currentKm;
 
-        if (fuelLeft <= 0) {
-          fuelBox.classList.add("due");
-          fuelStatus.textContent = "🔴 Refuel Now!";
-          fuelSub.textContent = `${Math.abs(fuelLeft)} km upar (Target: ${targetKm})`;
-        } else if (fuelLeft <= 50) {
-          fuelBox.classList.add("warn");
-          fuelStatus.textContent = `⚠️ ${fuelLeft} km left`;
-          fuelSub.textContent = `Target: ${targetKm} km (+${ranKm})`;
+        if (manualMeter > 0) {
+          const fuelLeft = targetKm - manualMeter;
+          if (fuelLeft <= 0) {
+            fuelBox.classList.add("due");
+            fuelStatus.textContent = "🔴 Refuel Now!";
+            fuelSub.textContent = `${Math.abs(fuelLeft)} km upar (Target: ${targetKm})`;
+          } else if (fuelLeft <= 50) {
+            fuelBox.classList.add("warn");
+            fuelStatus.textContent = `⚠️ ${fuelLeft} km left`;
+            fuelSub.textContent = `Target: ${targetKm} km (+${ranKm})`;
+          } else {
+            fuelStatus.textContent = `✅ ${fuelLeft} km left`;
+            fuelSub.textContent = `Target: ${targetKm} km (+${ranKm})`;
+          }
         } else {
-          fuelStatus.textContent = `✅ ${fuelLeft} km left`;
-          fuelSub.textContent = `Target: ${targetKm} km (+${ranKm})`;
+          fuelStatus.textContent = `${targetKm} km`;
+          fuelSub.textContent = `Last: +${ranKm} km (${formatDate(lastFuel.date)})`;
         }
       }
     }
