@@ -202,12 +202,42 @@
         <div class="rem-status" id="fuelRemStatus">--</div>
         <div class="rem-sub" id="fuelRemSub">Checking...</div>
       </div>
+      <div class="rem-box" id="rcRemBox" onclick="editDocDates()" style="cursor:pointer;">
+        <div class="rem-title">🪪 RC Valid</div>
+        <div class="rem-status" id="rcRemStatus">Set Date</div>
+        <div class="rem-sub" id="rcRemSub">Tap to edit</div>
+      </div>
+      <div class="rem-box" id="pucRemBox" onclick="editDocDates()" style="cursor:pointer;">
+        <div class="rem-title">💨 PUC Valid</div>
+        <div class="rem-status" id="pucRemStatus">Set Date</div>
+        <div class="rem-sub" id="pucRemSub">Tap to edit</div>
+      </div>
+      <div class="rem-box" id="insRemBox" onclick="editDocDates()" style="cursor:pointer;">
+        <div class="rem-title">🛡️ Insurance Valid</div>
+        <div class="rem-status" id="insRemStatus">Set Date</div>
+        <div class="rem-sub" id="insRemSub">Tap to edit</div>
+      </div>
     </div>
 
     <div class="tabs">
       <button class="tab-btn active" id="btnTabFuel" onclick="switchTab('fuel')">⛽ Fuel</button>
       <button class="tab-btn" id="btnTabService" onclick="switchTab('service')">🔧 Service</button>
       <button class="tab-btn" id="btnTabHistory" onclick="switchTab('history')">📋 History</button>
+    </div>
+
+    <!-- DOCUMENT DATES EDIT POPUP -->
+    <div id="docModal" class="card hidden" style="border-color:#38bdf8;">
+      <strong style="display:block; margin-bottom:8px; color:#38bdf8;">📄 Document Expiry Dates (<span id="docVehName"></span>)</strong>
+      <label>RC Valid Till</label>
+      <input type="date" id="dRc" />
+      <label>PUC Valid Till</label>
+      <input type="date" id="dPuc" />
+      <label>Insurance Valid Till</label>
+      <input type="date" id="dIns" />
+      <div class="row2" style="margin-top:12px;">
+        <button type="button" class="submit-btn" style="margin-top:0;" onclick="saveDocDates()">Save Dates</button>
+        <button type="button" class="submit-btn" style="margin-top:0; background:#334155; color:#fff;" onclick="document.getElementById('docModal').classList.add('hidden')">Cancel</button>
+      </div>
     </div>
 
     <!-- FUEL FORM -->
@@ -368,6 +398,7 @@
       document.getElementById("liveMeterKm").value = "";
       document.getElementById("fStatus").textContent = "";
       document.getElementById("sStatus").textContent = "";
+      document.getElementById("docModal").classList.add("hidden");
       renderCurrentVehicle();
     }
 
@@ -569,6 +600,7 @@
       document.getElementById("srvCount").textContent = service.length;
 
       updateReminders(fuel, service);
+      updateDocReminders();
 
       // Selected gaadi ka last Closing KM -> Opening KM me lock hoke bhar jaye
       if (fuel.length > 0) {
@@ -765,6 +797,70 @@
       }
     }
 
+    function getDocKey() {
+      return "hv_docs_" + currentVehicle;
+    }
+
+    function editDocDates() {
+      const saved = JSON.parse(localStorage.getItem(getDocKey()) || "{}");
+      document.getElementById("docVehName").textContent = currentVehicle;
+      document.getElementById("dRc").value = saved.rc || "";
+      document.getElementById("dPuc").value = saved.puc || "";
+      document.getElementById("dIns").value = saved.ins || "";
+      document.getElementById("docModal").classList.remove("hidden");
+    }
+
+    function saveDocDates() {
+      const data = {
+        rc: document.getElementById("dRc").value,
+        puc: document.getElementById("dPuc").value,
+        ins: document.getElementById("dIns").value
+      };
+      localStorage.setItem(getDocKey(), JSON.stringify(data));
+      document.getElementById("docModal").classList.add("hidden");
+      updateDocReminders();
+    }
+
+    function setDocBox(boxId, statusId, subId, dateStr) {
+      const box = document.getElementById(boxId);
+      const status = document.getElementById(statusId);
+      const sub = document.getElementById(subId);
+      box.className = "rem-box";
+
+      if (!dateStr) {
+        status.textContent = "Set Date";
+        sub.textContent = "Tap to edit";
+        return;
+      }
+
+      const todayDate = new Date();
+      todayDate.setHours(0, 0, 0, 0);
+      const exp = new Date(dateStr + "T00:00:00");
+      const diffDays = Math.ceil((exp - todayDate) / (1000 * 60 * 60 * 24));
+      const formatted = `${String(exp.getDate()).padStart(2, "0")}/${String(exp.getMonth() + 1).padStart(2, "0")}/${exp.getFullYear()}`;
+
+      if (diffDays < 0) {
+        box.classList.add("due");
+        status.textContent = "🔴 Expired!";
+        sub.textContent = `${Math.abs(diffDays)} din pehle (${formatted})`;
+      } else if (diffDays <= 30) {
+        box.classList.add("warn");
+        status.textContent = `⚠️ ${diffDays} din left`;
+        sub.textContent = `Exp: ${formatted}`;
+      } else {
+        status.textContent = `✅ ${diffDays} din left`;
+        sub.textContent = `Exp: ${formatted}`;
+      }
+    }
+
+    function updateDocReminders() {
+      const saved = JSON.parse(localStorage.getItem(getDocKey()) || "{}");
+      setDocBox("rcRemBox", "rcRemStatus", "rcRemSub", saved.rc);
+      setDocBox("pucRemBox", "pucRemStatus", "pucRemSub", saved.puc);
+      setDocBox("insRemBox", "insRemStatus", "insRemSub", saved.ins);
+    }
+
+    updateDocReminders();
     loadData();
   </script>
 </body>
