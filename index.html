@@ -45,13 +45,13 @@
     .stat-box { background: #0f172a; padding: 10px 6px; border-radius: 10px; text-align: center; }
     .stat-box .label { font-size: 10px; color: #94a3b8; }
     .stat-box .value { font-size: 15px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
-    .reminders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .reminders { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
     .rem-box {
-      background: #0f172a; padding: 10px; border-radius: 10px; border: 1px solid #334155;
-      font-size: 12px; text-align: center;
+      background: #0f172a; padding: 10px 6px; border-radius: 10px; border: 1px solid #334155;
+      font-size: 11px; text-align: center;
     }
-    .rem-box .rem-title { color: #94a3b8; font-size: 11px; margin-bottom: 4px; }
-    .rem-box .rem-status { font-weight: 700; font-size: 13px; color: #34d399; }
+    .rem-box .rem-title { color: #94a3b8; font-size: 10px; margin-bottom: 4px; }
+    .rem-box .rem-status { font-weight: 700; font-size: 12px; color: #34d399; }
     .rem-box.warn { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
     .rem-box.warn .rem-status { color: #fbbf24; }
     .rem-box.due { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
@@ -184,6 +184,11 @@
         <div class="rem-title" id="srvRemTitle">🔧 Full Service (10,000 km)</div>
         <div class="rem-status" id="srvRemStatus">--</div>
         <div class="rem-sub" id="srvRemSub">Checking...</div>
+      </div>
+      <div class="rem-box" id="fuelRemBox">
+        <div class="rem-title">⛽ Next Petrol</div>
+        <div class="rem-status" id="fuelRemStatus">--</div>
+        <div class="rem-sub" id="fuelRemSub">Checking...</div>
       </div>
     </div>
 
@@ -477,6 +482,34 @@
         } else {
           srvStatus.textContent = `✅ ${srvLeft} km left`;
           srvSub.textContent = `Next at ${lastSrvKm + cfg.serviceInterval} km`;
+        }
+      }
+
+      const fuelBox = document.getElementById("fuelRemBox");
+      const fuelStatus = document.getElementById("fuelRemStatus");
+      const fuelSub = document.getElementById("fuelRemSub");
+      fuelBox.className = "rem-box";
+
+      if (fuel.length === 0) {
+        fuelStatus.textContent = "No entry";
+        fuelSub.textContent = "Fuel entry add karein";
+      } else {
+        const lastFuel = fuel[fuel.length - 1];
+        const targetKm = Number(lastFuel.closing_km) || 0;
+        const ranKm = Number(lastFuel.km) || 0;
+        const fuelLeft = targetKm - currentKm;
+
+        if (fuelLeft <= 0) {
+          fuelBox.classList.add("due");
+          fuelStatus.textContent = "🔴 Refuel Now!";
+          fuelSub.textContent = `${Math.abs(fuelLeft)} km upar (Target: ${targetKm})`;
+        } else if (fuelLeft <= 50) {
+          fuelBox.classList.add("warn");
+          fuelStatus.textContent = `⚠️ ${fuelLeft} km left`;
+          fuelSub.textContent = `Target: ${targetKm} km (+${ranKm})`;
+        } else {
+          fuelStatus.textContent = `✅ ${fuelLeft} km left`;
+          fuelSub.textContent = `Target: ${targetKm} km (+${ranKm})`;
         }
       }
     }
