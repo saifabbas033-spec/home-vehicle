@@ -134,15 +134,9 @@
   <script>
     const APP_PIN = "2580"; // 👈 Yahan apna 4-digit PIN badlein
 
-    // Agar pehle is phone par unlock ho chuka hai to dobara na puche
-    if (localStorage.getItem("hv_unlocked") === "true") {
-      document.getElementById("pinOverlay").style.display = "none";
-    }
-
     function checkPin() {
       const val = document.getElementById("pinInput").value.trim();
       if (val === APP_PIN) {
-        localStorage.setItem("hv_unlocked", "true");
         document.getElementById("pinOverlay").style.display = "none";
       } else {
         document.getElementById("pinError").textContent = "Galat PIN! Dobara koshish karein.";
@@ -597,118 +591,3 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        status.textContent = `✅ ${currentVehicle} fuel entry saved!`;
-        document.getElementById("fOpen").value = payload.closing_km;
-        document.getElementById("fClose").value = "";
-        document.getElementById("fAmount").value = "";
-        updateCalc();
-        setTimeout(loadData, 1000);
-      } catch (err) {
-        status.textContent = "❌ Error saving data. Check internet.";
-      } finally {
-        btn.disabled = false;
-        isSubmittingFuel = false;
-      }
-    });
-
-    document.getElementById("serviceForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (isSubmittingService) return;
-      isSubmittingService = true;
-
-      const btn = document.getElementById("sSubmit");
-      const status = document.getElementById("sStatus");
-
-      const dateVal = document.getElementById("sDate").value;
-      const typeVal = document.getElementById("sType").value;
-      const kmVal = Number(document.getElementById("sKm").value);
-      const totalCost = Number(document.getElementById("sCost").value);
-      const noteVal = document.getElementById("sNote").value;
-
-      const partsToSave = [];
-      document.querySelectorAll("#partsList .part-row").forEach(row => {
-        const pName = row.querySelector(".part-name").value.trim();
-        const pAmt = Number(row.querySelector(".part-amt").value) || 0;
-        if (pName || pAmt !== 0) {
-          partsToSave.push({
-            sheet: "Parts",
-            vehicle: currentVehicle,
-            date: dateVal,
-            part_name: pName || "Part",
-            amount: pAmt
-          });
-        }
-      });
-
-      btn.disabled = true;
-      status.textContent = "Saving to Google Sheet & Supabase...";
-
-      try {
-        await fetch(API_URL, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            sheet: "Service_Logs",
-            vehicle: currentVehicle,
-            date: dateVal,
-            type: typeVal,
-            meter_km: kmVal,
-            cost: totalCost,
-            note: noteVal
-          })
-        });
-
-        for (const partPayload of partsToSave) {
-          await fetch(API_URL, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(partPayload)
-          });
-        }
-
-        status.textContent = `✅ ${currentVehicle} service & parts saved!`;
-        document.getElementById("sCost").value = "";
-        document.getElementById("sNote").value = "";
-        document.getElementById("partsList").innerHTML = "";
-        setTimeout(loadData, 1000);
-      } catch (err) {
-        status.textContent = "❌ Error saving data.";
-      } finally {
-        btn.disabled = false;
-        isSubmittingService = false;
-      }
-    });
-
-    async function loadData() {
-      const btn = document.getElementById("refreshBtn");
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "⏳ Loading...";
-      }
-      try {
-        const res = await fetch(API_URL + "?t=" + Date.now());
-        const data = await res.json();
-        allFuelData = data.fuel || [];
-        allServiceData = data.service || [];
-        renderCurrentVehicle();
-        if (btn) btn.textContent = "✅ Updated";
-      } catch (err) {
-        document.getElementById("fuelHistoryList").textContent = "Sheet data load nahi hua — Refresh dabayein.";
-        document.getElementById("serviceHistoryList").textContent = "Sheet data load nahi hua — Refresh dabayein.";
-        if (btn) btn.textContent = "❌ Error";
-      } finally {
-        if (btn) {
-          btn.disabled = false;
-          setTimeout(() => { btn.textContent = "↻ Refresh"; }, 1200);
-        }
-      }
-    }
-
-    loadData();
-  </script>
-</body>
-</html>
