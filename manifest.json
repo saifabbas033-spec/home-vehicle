@@ -1,8 +1,9 @@
 {
   "name": "Home Vehicle",
   "short_name": "Home Vehicle",
-  "start_url": "./",
-  "scope": "./",
+  "id": "/home-vehicle/",
+  "start_url": "/home-vehicle/index.html",
+  "scope": "/home-vehicle/",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#1e293b",
