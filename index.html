@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Vehicle</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1e293b" />
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: #0f172a; color: #f1f5f9; padding-bottom: 40px; }
+    header { background: #1e293b; padding: 14px 16px; text-align: center; border-bottom: 1px solid #334155; }
+    .vehicle-select {
+      background: #0f172a;
+      color: #38bdf8;
+      border: 1px solid #38bdf8;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-size: 18px;
+      font-weight: 700;
+      width: auto;
+      min-width: 220px;
+      text-align: center;
+      cursor: pointer;
+    }
+    header p { margin: 6px 0 0; font-size: 12px; color: #94a3b8; }
+    .container { max-width: 520px; margin: 16px auto; padding: 0 12px; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+    .tab-btn {
+      flex: 1; padding: 10px 6px; border: none; border-radius: 10px;
+      background: #1e293b; color: #94a3b8; font-weight: 600; font-size: 13px; cursor: pointer;
+    }
+    .tab-btn.active { background: #0284c7; color: #fff; }
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .sub-tab-btn {
+      flex: 1; padding: 8px; border: 1px solid #334155; border-radius: 8px;
+      background: #0f172a; color: #94a3b8; font-weight: 600; font-size: 12px; cursor: pointer;
+    }
+    .sub-tab-btn.active { background: #334155; color: #38bdf8; border-color: #38bdf8; }
+    .card {
+      background: #1e293b; border-radius: 14px; padding: 16px;
+      border: 1px solid #334155; margin-bottom: 16px;
+    }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #0f172a; padding: 10px 6px; border-radius: 10px; text-align: center; }
+    .stat-box .label { font-size: 10px; color: #94a3b8; }
+    .stat-box .value { font-size: 15px; font-weight: 700; color: #38bdf8; margin-top: 4px; }
+    .reminders { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+    .rem-box {
+      background: #0f172a; padding: 10px; border-radius: 10px; border: 1px solid #334155;
+      font-size: 12px; text-align: center;
+    }
+    .rem-box .rem-title { color: #94a3b8; font-size: 11px; margin-bottom: 4px; }
+    .rem-box .rem-status { font-weight: 700; font-size: 13px; color: #34d399; }
+    .rem-box.warn { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); }
+    .rem-box.warn .rem-status { color: #fbbf24; }
+    .rem-box.due { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); }
+    .rem-box.due .rem-status { color: #f87171; }
+    .rem-sub { font-size: 10px; color: #94a3b8; margin-top: 3px; }
+    label { display: block; font-size: 12px; color: #cbd5e1; margin: 10px 0 4px; }
+    input, select {
+      width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569;
+      background: #0f172a; color: #f8fafc; font-size: 15px;
+    }
+    input[readonly] {
+      opacity: 0.78;
+      cursor: not-allowed;
+      background: #162032;
+      color: #cbd5e1;
+      border-style: dashed;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .calc-box {
+      margin-top: 12px; padding: 10px; border-radius: 8px;
+      background: #0f172a; font-size: 13px; color: #34d399;
+      display: flex; justify-content: space-between;
+    }
+    .part-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .part-row input.part-name { flex: 2; }
+    .part-row input.part-amt { flex: 1; }
+    .btn-remove {
+      background: #ef4444; color: #fff; border: none; border-radius: 8px;
+      padding: 10px 12px; cursor: pointer; font-weight: bold;
+    }
+    .btn-add-part {
+      background: #334155; color: #38bdf8; border: 1px dashed #38bdf8;
+      border-radius: 10px; padding: 10px; width: 100%; cursor: pointer;
+      font-weight: 600; margin-top: 4px;
+    }
+    button.submit-btn {
+      width: 100%; margin-top: 14px; padding: 12px; border: none; border-radius: 10px;
+      background: #10b981; color: #052e16; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    button.submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .refresh-btn {
+      background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8;
+      border-radius: 8px; padding: 8px 14px; cursor: pointer;
+      font-size: 13px; font-weight: 600; touch-action: manipulation;
+    }
+    .refresh-btn:active { background: #0284c7; color: #fff; }
+    .status { font-size: 13px; text-align: center; margin-top: 8px; color: #fbbf24; }
+    .history-item {
+      padding: 10px 0; border-bottom: 1px solid #334155; font-size: 13px;
+      display: flex; flex-direction: column; cursor: pointer;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-main {
+      display: flex; justify-content: space-between; gap: 8px; width: 100%;
+    }
+    .history-details {
+      margin-top: 8px; padding: 10px; border-radius: 8px;
+      background: #0f172a; border: 1px solid #334155; font-size: 12px; color: #cbd5e1;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    }
+    .history-details div span { color: #94a3b8; }
+    .muted { color: #94a3b8; font-size: 11px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <select id="vehicleSelect" class="vehicle-select" onchange="onVehicleChange()">
+      <option value="CT 110 X">🏍️ CT 110 X Tracker</option>
+      <option value="Classic 350">🏍️ Classic 350 Tracker</option>
+      <option value="Kiger">🚗 Kiger Tracker</option>
+    </select>
+    <p>Home Vehicle — Live connected with Google Sheets</p>
+  </header>
+
+  <div class="container">
+    <div class="stats">
+      <div class="stat-box">
+        <div class="label">Avg Mileage</div>
+        <div class="value" id="avgMileage">-- km/L</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Fuel Spend</div>
+        <div class="value" id="totalSpend">₹0</div>
+      </div>
+      <div class="stat-box">
+        <div class="label">Service Spend</div>
+        <div class="value" id="totalServiceSpend">₹0</div>
+      </div>
+    </div>
+
+    <div class="reminders">
+      <div class="rem-box" id="oilRemBox">
+        <div class="rem-title" id="oilRemTitle">🛢️ Oil Change (2,500 km)</div>
+        <div class="rem-status" id="oilRemStatus">--</div>
+        <div class="rem-sub" id="oilRemSub">Checking...</div>
+      </div>
+      <div class="rem-box" id="srvRemBox">
+        <div class="rem-title" id="srvRemTitle">🔧 Full Service (10,000 km)</div>
+        <div class="rem-status" id="srvRemStatus">--</div>
+        <div class="rem-sub" id="srvRemSub">Checking...</div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="btnTabFuel" onclick="switchTab('fuel')">⛽ Fuel</button>
+      <button class="tab-btn" id="btnTabService" onclick="switchTab('service')">🔧 Service</button>
+      <button class="tab-btn" id="btnTabHistory" onclick="switchTab('history')">📋 History</button>
+    </div>
+
+    <!-- FUEL FORM -->
+    <div id="fuelTab" class="card">
+      <form id="fuelForm">
+        <label>Date</label>
+        <input type="date" id="fDate" required />
+
+        <div class="row2">
+          <div>
+            <label>Opening KM 🔒</label>
+            <input type="number" id="fOpen" placeholder="Auto" readonly required />
+          </div>
+          <div>
+            <label>Closing KM 🔒</label>
+            <input type="number" id="fClose" placeholder="Auto" readonly required />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label>Petrol Rate (₹/L)</label>
+            <input type="number" step="0.01" id="fRate" placeholder="e.g. 105.41" required />
+          </div>
+          <div>
+            <label>Amount (₹)</label>
+            <input type="number" step="0.01" id="fAmount" placeholder="e.g. 500" required />
+          </div>
+        </div>
+
+        <div class="calc-box">
+          <span id="cKm">KM: 0</span>
+          <span id="cLit">Liters: 0.00</span>
+          <span id="cMil">Mileage: 0.00</span>
+        </div>
+
+        <button type="submit" class="submit-btn" id="fSubmit">Save Fuel Entry</button>
+        <div class="status" id="fStatus"></div>
+      </form>
+    </div>
+
+    <!-- SERVICE FORM -->
+    <div id="serviceTab" class="card hidden">
+      <form id="serviceForm">
+        <label>Date</label>
+        <input type="date" id="sDate" required />
+
+        <div class="row2">
+          <div>
+            <label>Type</label>
+            <select id="sType">
+              <option value="oil">Mobil / Oil Change</option>
+              <option value="service">Full Service</option>
+              <option value="extra">Extra Kharcha</option>
+            </select>
+          </div>
+          <div>
+            <label>Meter KM</label>
+            <input type="number" id="sKm" placeholder="e.g. 12720" required />
+          </div>
+        </div>
+
+        <!-- PARTS LIST SECTION -->
+        <div id="partsSection" style="margin-top: 12px;">
+          <label style="color:#94a3b8;">Parts / Work List (Optional — Total auto calculate hoga)</label>
+          <div id="partsList"></div>
+          <button type="button" class="btn-add-part" onclick="addPartRow()">+ Add Part / Item</button>
+        </div>
+
+        <label>Cost (₹)</label>
+        <input type="number" step="0.01" id="sCost" placeholder="e.g. 450" required />
+
+        <label>Note</label>
+        <input type="text" id="sNote" placeholder="e.g. Castrol 20W40 oil change" />
+
+        <button type="submit" class="submit-btn" id="sSubmit">Save Service Entry</button>
+        <div class="status" id="sStatus"></div>
+      </form>
+    </div>
+
+    <!-- HISTORY TAB -->
+    <div id="historyTab" class="card hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <strong id="historyTitle">All Entries</strong>
+        <button type="button" id="refreshBtn" class="refresh-btn" onclick="loadData()">↻ Refresh</button>
+      </div>
+
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab-btn active" id="subBtnFuel" onclick="switchHistorySub('fuel')">⛽ Fuel History (<span id="fuelCount">0</span>)</button>
+        <button type="button" class="sub-tab-btn" id="subBtnService" onclick="switchHistorySub('service')">🔧 Service History (<span id="srvCount">0</span>)</button>
+      </div>
+
+      <div id="fuelHistoryList" class="muted">Loading data from Google Sheet...</div>
+      <div id="serviceHistoryList" class="muted hidden">Loading data from Google Sheet...</div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbx0FC5ks561nxN25YHjP0Er0vSWKpm2eRyn9OkKJ204wm9QziCD1vPN1kRedQE2CN08/exec";
+
+    // Har gaadi ki settings (Target Mileage & Service Intervals)
+    const VEHICLE_CONFIG = {
+      "CT 110 X": { mileage: 60, oilInterval: 2500, serviceInterval: 10000 },
+      "Classic 350": { mileage: 30, oilInterval: 3000, serviceInterval: 10000 },
+      "Kiger": { mileage: 15, oilInterval: 10000, serviceInterval: 10000 }
+    };
+
+    let allFuelData = [];
+    let allServiceData = [];
+    let currentVehicle = "CT 110 X";
+    let isSubmittingFuel = false;
+    let isSubmittingService = false;
+
+    function getISODate(val) {
+      const d = val ? new Date(val) : new Date();
+      if (isNaN(d)) return String(val || "").slice(0, 10);
+      const ist = new Date(d.getTime() + (5.5 * 60 * 60 * 1000));
+      const y = ist.getUTCFullYear();
+      const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(ist.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatDate(val) {
+      const d = val ? new Date(val) : new Date();
+      if (isNaN(d)) return String(val || "").slice(0, 10);
+      const ist = new Date(d.getTime() + (5.5 * 60 * 60 * 1000));
+      const y = ist.getUTCFullYear();
+      const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(ist.getUTCDate()).padStart(2, "0");
+      return `${day}/${m}/${y}`;
+    }
+
+    const today = getISODate();
+    document.getElementById("fDate").value = today;
+    document.getElementById("sDate").value = today;
+
+    function switchTab(tab) {
+      document.getElementById("btnTabFuel").classList.toggle("active", tab === "fuel");
+      document.getElementById("btnTabService").classList.toggle("active", tab === "service");
+      document.getElementById("btnTabHistory").classList.toggle("active", tab === "history");
+
+      document.getElementById("fuelTab").classList.toggle("hidden", tab !== "fuel");
+      document.getElementById("serviceTab").classList.toggle("hidden", tab !== "service");
+      document.getElementById("historyTab").classList.toggle("hidden", tab !== "history");
+    }
+
+    function switchHistorySub(type) {
+      document.getElementById("subBtnFuel").classList.toggle("active", type === "fuel");
+      document.getElementById("subBtnService").classList.toggle("active", type === "service");
+
+      document.getElementById("fuelHistoryList").classList.toggle("hidden", type !== "fuel");
+      document.getElementById("serviceHistoryList").classList.toggle("hidden", type !== "service");
+    }
+
+    function onVehicleChange() {
+      currentVehicle = document.getElementById("vehicleSelect").value;
+      document.getElementById("fStatus").textContent = "";
+      document.getElementById("sStatus").textContent = "";
+      renderCurrentVehicle();
+    }
+
+    function updateCalc() {
+      const cfg = VEHICLE_CONFIG[currentVehicle] || VEHICLE_CONFIG["CT 110 X"];
+      const open = parseFloat(document.getElementById("fOpen").value) || 0;
+      const rate = parseFloat(document.getElementById("fRate").value) || 0;
+      const amount = parseFloat(document.getElementById("fAmount").value) || 0;
+      const liters = rate > 0 ? amount / rate : 0;
+
+      if (rate > 0 && amount > 0) {
+        const estimatedKm = Math.round(liters * cfg.mileage);
+        const estimatedClose = open + estimatedKm;
+        document.getElementById("fClose").value = estimatedClose;
+        document.getElementById("cKm").textContent = `KM: ${estimatedKm}`;
+        document.getElementById("cLit").textContent = `Liters: ${liters.toFixed(2)}`;
+        document.getElementById("cMil").textContent = `Mileage: ${cfg.mileage.toFixed(2)}`;
+        return { km: estimatedKm, liters, mileage: cfg.mileage, close: estimatedClose };
+      } else {
+        document.getElementById("fClose").value = "";
+        document.getElementById("cKm").textContent = `KM: 0`;
+        document.getElementById("cLit").textContent = `Liters: 0.00`;
+        document.getElementById("cMil").textContent = `Mileage: ${cfg.mileage.toFixed(2)}`;
+        return { km: 0, liters: 0, mileage: 0, close: open };
+      }
+    }
+
+    ["fRate", "fAmount"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateCalc);
+    });
+
+    function addPartRow(name = "", amt = "") {
+      const container = document.getElementById("partsList");
+      const row = document.createElement("div");
+      row.className = "part-row";
+      row.innerHTML = `
+        <input type="text" class="part-name" placeholder="Part name (e.g. Mobil)" value="${name}" oninput="calculatePartsTotal()" />
+        <input type="number" step="0.01" class="part-amt" placeholder="₹" value="${amt}" oninput="calculatePartsTotal()" />
+        <button type="button" class="btn-remove" onclick="this.parentElement.remove(); calculatePartsTotal();">×</button>
+      `;
+      container.appendChild(row);
+      calculatePartsTotal();
+    }
+
+    function calculatePartsTotal() {
+      const rows = document.querySelectorAll("#partsList .part-row");
+      if (rows.length === 0) return;
+
+      let total = 0;
+      rows.forEach(row => {
+        const amt = parseFloat(row.querySelector(".part-amt").value) || 0;
+        total += amt;
+      });
+
+      const costInput = document.getElementById("sCost");
+      if (costInput && total > 0) costInput.value = total;
+    }
+
+    function updateReminders(fuel, service) {
+      const cfg = VEHICLE_CONFIG[currentVehicle] || VEHICLE_CONFIG["CT 110 X"];
+      document.getElementById("oilRemTitle").textContent = `🛢️ Oil Change (${cfg.oilInterval.toLocaleString()} km)`;
+      document.getElementById("srvRemTitle").textContent = `🔧 Full Service (${cfg.serviceInterval.toLocaleString()} km)`;
+
+      let currentKm = 0;
+      fuel.forEach(r => {
+        const c = Number(r.closing_km) || 0;
+        if (c > currentKm) currentKm = c;
+      });
+      service.forEach(r => {
+        const m = Number(r.meter_km) || 0;
+        if (m > currentKm) currentKm = m;
+      });
+
+      let lastOilKm = 0;
+      let lastSrvKm = 0;
+      service.forEach(r => {
+        const t = String(r.type || "").toLowerCase();
+        const m = Number(r.meter_km) || 0;
+        if ((t.includes("oil") || t.includes("service")) && m > lastOilKm) lastOilKm = m;
+        if (t.includes("service") && m > lastSrvKm) lastSrvKm = m;
+      });
+
+      const oilBox = document.getElementById("oilRemBox");
+      const oilStatus = document.getElementById("oilRemStatus");
+      const oilSub = document.getElementById("oilRemSub");
+      oilBox.className = "rem-box";
+
+      if (lastOilKm === 0) {
+        oilStatus.textContent = "No entry";
+        oilSub.textContent = "Oil change log add karein";
+      } else {
+        const oilLeft = cfg.oilInterval - (currentKm - lastOilKm);
+        if (oilLeft <= 0) {
+          oilBox.classList.add("due");
+          oilStatus.textContent = "🔴 Due Now!";
+          oilSub.textContent = `${Math.abs(oilLeft)} km overdue (Last: ${lastOilKm})`;
+        } else if (oilLeft <= 500) {
+          oilBox.classList.add("warn");
+          oilStatus.textContent = `⚠️ ${oilLeft} km left`;
+          oilSub.textContent = `Next at ${lastOilKm + cfg.oilInterval} km`;
+        } else {
+          oilStatus.textContent = `✅ ${oilLeft} km left`;
+          oilSub.textContent = `Next at ${lastOilKm + cfg.oilInterval} km`;
+        }
+      }
+
+      const srvBox = document.getElementById("srvRemBox");
+      const srvStatus = document.getElementById("srvRemStatus");
+      const srvSub = document.getElementById("srvRemSub");
+      srvBox.className = "rem-box";
+
+      if (lastSrvKm === 0) {
+        srvStatus.textContent = "No entry";
+        srvSub.textContent = "Full service log add karein";
+      } else {
+        const srvLeft = cfg.serviceInterval - (currentKm - lastSrvKm);
+        if (srvLeft <= 0) {
+          srvBox.classList.add("due");
+          srvStatus.textContent = "🔴 Due Now!";
+          srvSub.textContent = `${Math.abs(srvLeft)} km overdue (Last: ${lastSrvKm})`;
+        } else if (srvLeft <= 1000) {
+          srvBox.classList.add("warn");
+          srvStatus.textContent = `⚠️ ${srvLeft} km left`;
+          srvSub.textContent = `Next at ${lastSrvKm + cfg.serviceInterval} km`;
+        } else {
+          srvStatus.textContent = `✅ ${srvLeft} km left`;
+          srvSub.textContent = `Next at ${lastSrvKm + cfg.serviceInterval} km`;
+        }
+      }
+    }
+
+    function renderCurrentVehicle() {
+      const fuel = allFuelData.filter(r => (r.vehicle || "CT 110 X") === currentVehicle);
+      const service = allServiceData.filter(r => (r.vehicle || "CT 110 X") === currentVehicle);
+
+      document.getElementById("historyTitle").textContent = `${currentVehicle} Entries`;
+
+      let totalSpend = 0, totalKm = 0, totalLit = 0;
+      fuel.forEach(r => {
+        totalSpend += Number(r.amount) || 0;
+        totalKm += Number(r.km) || 0;
+        totalLit += Number(r.liters) || 0;
+      });
+
+      let totalServiceSpend = 0;
+      service.forEach(r => { totalServiceSpend += Number(r.cost) || 0; });
+
+      document.getElementById("totalSpend").textContent = "₹" + totalSpend.toFixed(0);
+      document.getElementById("totalServiceSpend").textContent = "₹" + totalServiceSpend.toFixed(0);
+      document.getElementById("avgMileage").textContent =
+        totalLit > 0 ? (totalKm / totalLit).toFixed(2) + " km/L" : "-- km/L";
+
+      document.getElementById("fuelCount").textContent = fuel.length;
+      document.getElementById("srvCount").textContent = service.length;
+
+      updateReminders(fuel, service);
+
+      // Selected gaadi ka last Closing KM -> Opening KM me lock hoke bhar jaye
+      if (fuel.length > 0) {
+        document.getElementById("fOpen").value = fuel[fuel.length - 1].closing_km;
+      } else {
+        document.getElementById("fOpen").value = 0;
+      }
+      updateCalc();
+
+      const fuelList = document.getElementById("fuelHistoryList");
+      const srvList = document.getElementById("serviceHistoryList");
+
+      const fuelItems = fuel.slice().reverse().map((r, idx) => {
+        const detId = `fuel-det-${idx}`;
+        return `
+          <div class="history-item" onclick="document.getElementById('${detId}').classList.toggle('hidden')">
+            <div class="history-main">
+              <div><strong>⛽ ${Number(r.km).toFixed(0)} km</strong> <span class="muted">(${formatDate(r.date)})</span><div class="muted">${Number(r.liters).toFixed(2)} L @ ₹${Number(r.rate).toFixed(2)}</div></div>
+              <div style="text-align:right"><strong>₹${Number(r.amount).toFixed(0)}</strong><div style="color:#34d399; font-size:12px;">${Number(r.mileage).toFixed(2)} km/L</div></div>
+            </div>
+            <div id="${detId}" class="history-details hidden">
+              <div><span>Vehicle:</span> ${r.vehicle || "CT 110 X"}</div>
+              <div><span>Date:</span> ${formatDate(r.date)}</div>
+              <div><span>Opening KM:</span> ${r.opening_km}</div>
+              <div><span>Closing KM:</span> ${r.closing_km}</div>
+              <div><span>Total KM:</span> ${Number(r.km).toFixed(2)} km</div>
+              <div><span>Rate:</span> ₹${Number(r.rate).toFixed(2)}/L</div>
+              <div><span>Liters:</span> ${Number(r.liters).toFixed(2)} L</div>
+              <div><span>Mileage:</span> ${Number(r.mileage).toFixed(2)} km/L</div>
+            </div>
+          </div>`;
+      });
+
+      const srvItems = service.slice().reverse().map((r, idx) => {
+        const detId = `srv-det-${idx}`;
+        return `
+          <div class="history-item" onclick="document.getElementById('${detId}').classList.toggle('hidden')">
+            <div class="history-main">
+              <div><strong>🔧 ${String(r.type).toUpperCase()}</strong> <span class="muted">(${formatDate(r.date)})</span><div class="muted">${r.note || "-"} @ ${r.meter_km} km</div></div>
+              <div><strong>₹${Number(r.cost).toFixed(0)}</strong></div>
+            </div>
+            <div id="${detId}" class="history-details hidden">
+              <div><span>Vehicle:</span> ${r.vehicle || "CT 110 X"}</div>
+              <div><span>Date:</span> ${formatDate(r.date)}</div>
+              <div><span>Type:</span> ${String(r.type).toUpperCase()}</div>
+              <div><span>Meter KM:</span> ${r.meter_km} km</div>
+              <div><span>Cost:</span> ₹${Number(r.cost).toFixed(2)}</div>
+              <div style="grid-column: 1 / -1;"><span>Note:</span> ${r.note || "-"}</div>
+            </div>
+          </div>`;
+      });
+
+      fuelList.innerHTML = fuelItems.length ? fuelItems.join("") : `No fuel entries for ${currentVehicle} yet.`;
+      srvList.innerHTML = srvItems.length ? srvItems.join("") : `No service entries for ${currentVehicle} yet.`;
+    }
+
+    document.getElementById("fuelForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmittingFuel) return;
+      isSubmittingFuel = true;
+
+      const btn = document.getElementById("fSubmit");
+      const status = document.getElementById("fStatus");
+      const calc = updateCalc();
+
+      const payload = {
+        sheet: "Fuel_Logs",
+        vehicle: currentVehicle,
+        date: document.getElementById("fDate").value,
+        opening_km: Number(document.getElementById("fOpen").value),
+        closing_km: Number(calc.close),
+        km: Number(calc.km.toFixed(2)),
+        rate: Number(document.getElementById("fRate").value),
+        amount: Number(document.getElementById("fAmount").value),
+        liters: Number(calc.liters.toFixed(2)),
+        mileage: Number(calc.mileage.toFixed(2))
+      };
+
+      btn.disabled = true;
+      status.textContent = "Saving to Google Sheet & Supabase...";
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        status.textContent = `✅ ${currentVehicle} fuel entry saved!`;
+        document.getElementById("fOpen").value = payload.closing_km;
+        document.getElementById("fClose").value = "";
+        document.getElementById("fAmount").value = "";
+        updateCalc();
+        setTimeout(loadData, 1000);
+      } catch (err) {
+        status.textContent = "❌ Error saving data. Check internet.";
+      } finally {
+        btn.disabled = false;
+        isSubmittingFuel = false;
+      }
+    });
+
+    document.getElementById("serviceForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmittingService) return;
+      isSubmittingService = true;
+
+      const btn = document.getElementById("sSubmit");
+      const status = document.getElementById("sStatus");
+
+      const dateVal = document.getElementById("sDate").value;
+      const typeVal = document.getElementById("sType").value;
+      const kmVal = Number(document.getElementById("sKm").value);
+      const totalCost = Number(document.getElementById("sCost").value);
+      const noteVal = document.getElementById("sNote").value;
+
+      const partsToSave = [];
+      document.querySelectorAll("#partsList .part-row").forEach(row => {
+        const pName = row.querySelector(".part-name").value.trim();
+        const pAmt = Number(row.querySelector(".part-amt").value) || 0;
+        if (pName || pAmt !== 0) {
+          partsToSave.push({
+            sheet: "Parts",
+            vehicle: currentVehicle,
+            date: dateVal,
+            part_name: pName || "Part",
+            amount: pAmt
+          });
+        }
+      });
+
+      btn.disabled = true;
+      status.textContent = "Saving to Google Sheet & Supabase...";
+
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            sheet: "Service_Logs",
+            vehicle: currentVehicle,
+            date: dateVal,
+            type: typeVal,
+            meter_km: kmVal,
+            cost: totalCost,
+            note: noteVal
+          })
+        });
+
+        for (const partPayload of partsToSave) {
+          await fetch(API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(partPayload)
+          });
+        }
+
+        status.textContent = `✅ ${currentVehicle} service & parts saved!`;
+        document.getElementById("sCost").value = "";
+        document.getElementById("sNote").value = "";
+        document.getElementById("partsList").innerHTML = "";
+        setTimeout(loadData, 1000);
+      } catch (err) {
+        status.textContent = "❌ Error saving data.";
+      } finally {
+        btn.disabled = false;
+        isSubmittingService = false;
+      }
+    });
+
+    async function loadData() {
+      const btn = document.getElementById("refreshBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Loading...";
+      }
+      try {
+        const res = await fetch(API_URL + "?t=" + Date.now());
+        const data = await res.json();
+        allFuelData = data.fuel || [];
+        allServiceData = data.service || [];
+        renderCurrentVehicle();
+        if (btn) btn.textContent = "✅ Updated";
+      } catch (err) {
+        document.getElementById("fuelHistoryList").textContent = "Sheet data load nahi hua — Refresh dabayein.";
+        document.getElementById("serviceHistoryList").textContent = "Sheet data load nahi hua — Refresh dabayein.";
+        if (btn) btn.textContent = "❌ Error";
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          setTimeout(() => { btn.textContent = "↻ Refresh"; }, 1200);
+        }
+      }
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
