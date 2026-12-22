@@ -25,10 +25,10 @@
     }
     header p { margin: 6px 0 0; font-size: 12px; color: #94a3b8; }
     .container { max-width: 520px; margin: 16px auto; padding: 0 12px; }
-    .tabs { display: flex; gap: 6px; margin-bottom: 16px; }
+    .tabs { display: flex; gap: 5px; margin-bottom: 16px; }
     .tab-btn {
-      flex: 1; padding: 10px 6px; border: none; border-radius: 10px;
-      background: #1e293b; color: #94a3b8; font-weight: 600; font-size: 13px; cursor: pointer;
+      flex: 1; padding: 10px 4px; border: none; border-radius: 10px;
+      background: #1e293b; color: #94a3b8; font-weight: 600; font-size: 12px; cursor: pointer;
     }
     .tab-btn.active { background: #0284c7; color: #fff; }
     .sub-tabs { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -202,17 +202,17 @@
         <div class="rem-status" id="fuelRemStatus">--</div>
         <div class="rem-sub" id="fuelRemSub">Checking...</div>
       </div>
-      <div class="rem-box" id="rcRemBox" onclick="editDocDates()" style="cursor:pointer;">
+      <div class="rem-box" id="rcRemBox" onclick="switchTab('document')" style="cursor:pointer;">
         <div class="rem-title">🪪 RC Valid</div>
         <div class="rem-status" id="rcRemStatus">Set Date</div>
         <div class="rem-sub" id="rcRemSub">Tap to edit</div>
       </div>
-      <div class="rem-box" id="pucRemBox" onclick="editDocDates()" style="cursor:pointer;">
+      <div class="rem-box" id="pucRemBox" onclick="switchTab('document')" style="cursor:pointer;">
         <div class="rem-title">💨 PUC Valid</div>
         <div class="rem-status" id="pucRemStatus">Set Date</div>
         <div class="rem-sub" id="pucRemSub">Tap to edit</div>
       </div>
-      <div class="rem-box" id="insRemBox" onclick="editDocDates()" style="cursor:pointer;">
+      <div class="rem-box" id="insRemBox" onclick="switchTab('document')" style="cursor:pointer;">
         <div class="rem-title">🛡️ Insurance Valid</div>
         <div class="rem-status" id="insRemStatus">Set Date</div>
         <div class="rem-sub" id="insRemSub">Tap to edit</div>
@@ -222,22 +222,8 @@
     <div class="tabs">
       <button class="tab-btn active" id="btnTabFuel" onclick="switchTab('fuel')">⛽ Fuel</button>
       <button class="tab-btn" id="btnTabService" onclick="switchTab('service')">🔧 Service</button>
+      <button class="tab-btn" id="btnTabDocument" onclick="switchTab('document')">📄 Document</button>
       <button class="tab-btn" id="btnTabHistory" onclick="switchTab('history')">📋 History</button>
-    </div>
-
-    <!-- DOCUMENT DATES EDIT POPUP -->
-    <div id="docModal" class="card hidden" style="border-color:#38bdf8;">
-      <strong style="display:block; margin-bottom:8px; color:#38bdf8;">📄 Document Expiry Dates (<span id="docVehName"></span>)</strong>
-      <label>RC Valid Till</label>
-      <input type="date" id="dRc" />
-      <label>PUC Valid Till</label>
-      <input type="date" id="dPuc" />
-      <label>Insurance Valid Till</label>
-      <input type="date" id="dIns" />
-      <div class="row2" style="margin-top:12px;">
-        <button type="button" class="submit-btn" style="margin-top:0;" onclick="saveDocDates()">Save Dates</button>
-        <button type="button" class="submit-btn" style="margin-top:0; background:#334155; color:#fff;" onclick="document.getElementById('docModal').classList.add('hidden')">Cancel</button>
-      </div>
     </div>
 
     <!-- FUEL FORM -->
@@ -318,6 +304,24 @@
       </form>
     </div>
 
+    <!-- DOCUMENT TAB -->
+    <div id="documentTab" class="card hidden">
+      <form id="docForm">
+        <strong style="display:block; margin-bottom:8px; color:#38bdf8;">📄 Document Expiry Dates (<span id="docVehName">CT 110 X</span>)</strong>
+        <label>🪪 RC Valid Till</label>
+        <input type="date" id="dRc" />
+
+        <label>💨 PUC Valid Till</label>
+        <input type="date" id="dPuc" />
+
+        <label>🛡️ Insurance Valid Till</label>
+        <input type="date" id="dIns" />
+
+        <button type="submit" class="submit-btn" id="dSubmit">Save Document Dates</button>
+        <div class="status" id="dStatus"></div>
+      </form>
+    </div>
+
     <!-- HISTORY TAB -->
     <div id="historyTab" class="card hidden">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
@@ -347,13 +351,18 @@
 
     let allFuelData = [];
     let allServiceData = [];
+    let allDocumentsData = [];
     let currentVehicle = "CT 110 X";
     let isSubmittingFuel = false;
     let isSubmittingService = false;
+    let isSubmittingDoc = false;
 
     function getISODate(val) {
-      const d = val ? new Date(val) : new Date();
-      if (isNaN(d)) return String(val || "").slice(0, 10);
+      if (!val) return "";
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+      const d = new Date(val);
+      if (isNaN(d)) return s.slice(0, 10);
       const ist = new Date(d.getTime() + (5.5 * 60 * 60 * 1000));
       const y = ist.getUTCFullYear();
       const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
@@ -378,10 +387,12 @@
     function switchTab(tab) {
       document.getElementById("btnTabFuel").classList.toggle("active", tab === "fuel");
       document.getElementById("btnTabService").classList.toggle("active", tab === "service");
+      document.getElementById("btnTabDocument").classList.toggle("active", tab === "document");
       document.getElementById("btnTabHistory").classList.toggle("active", tab === "history");
 
       document.getElementById("fuelTab").classList.toggle("hidden", tab !== "fuel");
       document.getElementById("serviceTab").classList.toggle("hidden", tab !== "service");
+      document.getElementById("documentTab").classList.toggle("hidden", tab !== "document");
       document.getElementById("historyTab").classList.toggle("hidden", tab !== "history");
     }
 
@@ -398,7 +409,7 @@
       document.getElementById("liveMeterKm").value = "";
       document.getElementById("fStatus").textContent = "";
       document.getElementById("sStatus").textContent = "";
-      document.getElementById("docModal").classList.add("hidden");
+      document.getElementById("dStatus").textContent = "";
       renderCurrentVehicle();
     }
 
@@ -573,6 +584,55 @@
           fuelSub.textContent = `Last: +${ranKm} km (${formatDate(lastFuel.date)})`;
         }
       }
+    }
+
+    function setDocBox(boxId, statusId, subId, dateStr) {
+      const box = document.getElementById(boxId);
+      const status = document.getElementById(statusId);
+      const sub = document.getElementById(subId);
+      box.className = "rem-box";
+
+      const iso = getISODate(dateStr);
+      if (!iso) {
+        status.textContent = "Set Date";
+        sub.textContent = "Tap to edit";
+        return;
+      }
+
+      const todayDate = new Date();
+      todayDate.setHours(0, 0, 0, 0);
+      const exp = new Date(iso + "T00:00:00");
+      const diffDays = Math.ceil((exp - todayDate) / (1000 * 60 * 60 * 24));
+      const formatted = `${String(exp.getDate()).padStart(2, "0")}/${String(exp.getMonth() + 1).padStart(2, "0")}/${exp.getFullYear()}`;
+
+      if (diffDays < 0) {
+        box.classList.add("due");
+        status.textContent = "🔴 Expired!";
+        sub.textContent = `${Math.abs(diffDays)} din pehle (${formatted})`;
+      } else if (diffDays <= 30) {
+        box.classList.add("warn");
+        status.textContent = `⚠️ ${diffDays} din left`;
+        sub.textContent = `Exp: ${formatted}`;
+      } else {
+        status.textContent = `✅ ${diffDays} din left`;
+        sub.textContent = `Exp: ${formatted}`;
+      }
+    }
+
+    function updateDocReminders() {
+      document.getElementById("docVehName").textContent = currentVehicle;
+      const docRec = allDocumentsData.find(r => (r.vehicle || "") === currentVehicle) || {};
+      const rcIso = getISODate(docRec.rc_valid);
+      const pucIso = getISODate(docRec.puc_valid);
+      const insIso = getISODate(docRec.insurance_valid);
+
+      document.getElementById("dRc").value = rcIso;
+      document.getElementById("dPuc").value = pucIso;
+      document.getElementById("dIns").value = insIso;
+
+      setDocBox("rcRemBox", "rcRemStatus", "rcRemSub", rcIso);
+      setDocBox("pucRemBox", "pucRemStatus", "pucRemSub", pucIso);
+      setDocBox("insRemBox", "insRemStatus", "insRemSub", insIso);
     }
 
     function renderCurrentVehicle() {
@@ -772,6 +832,41 @@
       }
     });
 
+    document.getElementById("docForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (isSubmittingDoc) return;
+      isSubmittingDoc = true;
+
+      const btn = document.getElementById("dSubmit");
+      const status = document.getElementById("dStatus");
+
+      const payload = {
+        sheet: "Documents",
+        vehicle: currentVehicle,
+        rc_valid: document.getElementById("dRc").value,
+        puc_valid: document.getElementById("dPuc").value,
+        insurance_valid: document.getElementById("dIns").value
+      };
+
+      btn.disabled = true;
+      status.textContent = "Saving Document Dates to Google Sheet...";
+      try {
+        await fetch(API_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        status.textContent = `✅ ${currentVehicle} document dates saved!`;
+        setTimeout(loadData, 1000);
+      } catch (err) {
+        status.textContent = "❌ Error saving document dates.";
+      } finally {
+        btn.disabled = false;
+        isSubmittingDoc = false;
+      }
+    });
+
     async function loadData() {
       const btn = document.getElementById("refreshBtn");
       if (btn) {
@@ -783,6 +878,7 @@
         const data = await res.json();
         allFuelData = data.fuel || [];
         allServiceData = data.service || [];
+        allDocumentsData = data.documents || [];
         renderCurrentVehicle();
         if (btn) btn.textContent = "✅ Updated";
       } catch (err) {
@@ -797,70 +893,6 @@
       }
     }
 
-    function getDocKey() {
-      return "hv_docs_" + currentVehicle;
-    }
-
-    function editDocDates() {
-      const saved = JSON.parse(localStorage.getItem(getDocKey()) || "{}");
-      document.getElementById("docVehName").textContent = currentVehicle;
-      document.getElementById("dRc").value = saved.rc || "";
-      document.getElementById("dPuc").value = saved.puc || "";
-      document.getElementById("dIns").value = saved.ins || "";
-      document.getElementById("docModal").classList.remove("hidden");
-    }
-
-    function saveDocDates() {
-      const data = {
-        rc: document.getElementById("dRc").value,
-        puc: document.getElementById("dPuc").value,
-        ins: document.getElementById("dIns").value
-      };
-      localStorage.setItem(getDocKey(), JSON.stringify(data));
-      document.getElementById("docModal").classList.add("hidden");
-      updateDocReminders();
-    }
-
-    function setDocBox(boxId, statusId, subId, dateStr) {
-      const box = document.getElementById(boxId);
-      const status = document.getElementById(statusId);
-      const sub = document.getElementById(subId);
-      box.className = "rem-box";
-
-      if (!dateStr) {
-        status.textContent = "Set Date";
-        sub.textContent = "Tap to edit";
-        return;
-      }
-
-      const todayDate = new Date();
-      todayDate.setHours(0, 0, 0, 0);
-      const exp = new Date(dateStr + "T00:00:00");
-      const diffDays = Math.ceil((exp - todayDate) / (1000 * 60 * 60 * 24));
-      const formatted = `${String(exp.getDate()).padStart(2, "0")}/${String(exp.getMonth() + 1).padStart(2, "0")}/${exp.getFullYear()}`;
-
-      if (diffDays < 0) {
-        box.classList.add("due");
-        status.textContent = "🔴 Expired!";
-        sub.textContent = `${Math.abs(diffDays)} din pehle (${formatted})`;
-      } else if (diffDays <= 30) {
-        box.classList.add("warn");
-        status.textContent = `⚠️ ${diffDays} din left`;
-        sub.textContent = `Exp: ${formatted}`;
-      } else {
-        status.textContent = `✅ ${diffDays} din left`;
-        sub.textContent = `Exp: ${formatted}`;
-      }
-    }
-
-    function updateDocReminders() {
-      const saved = JSON.parse(localStorage.getItem(getDocKey()) || "{}");
-      setDocBox("rcRemBox", "rcRemStatus", "rcRemSub", saved.rc);
-      setDocBox("pucRemBox", "pucRemStatus", "pucRemSub", saved.puc);
-      setDocBox("insRemBox", "insRemStatus", "insRemSub", saved.ins);
-    }
-
-    updateDocReminders();
     loadData();
   </script>
 </body>
