@@ -233,82 +233,96 @@
       <button class="tab-btn" id="btnTabHistory" onclick="switchTab('history')">📋 History</button>
     </div>
 
-    <!-- FUEL FORM -->
+    <!-- FUEL TAB (COLLAPSIBLE DROPDOWN) -->
     <div id="fuelTab" class="card">
-      <form id="fuelForm">
-        <label>Date</label>
-        <input type="date" id="fDate" required />
+      <button type="button" class="dropdown-toggle-btn" onclick="toggleFuelForm()">
+        <span>⛽ Add Fuel Entry (<span id="fuelVehName">CT 110 X</span>)</span>
+        <span id="fuelArrow">▾</span>
+      </button>
 
-        <div class="row2">
-          <div>
-            <label>Opening KM 🔒</label>
-            <input type="number" id="fOpen" placeholder="Auto" readonly required />
-          </div>
-          <div>
-            <label>Closing KM 🔒</label>
-            <input type="number" id="fClose" placeholder="Auto" readonly required />
-          </div>
-        </div>
+      <div id="fuelFormWrap" class="hidden" style="margin-top: 12px;">
+        <form id="fuelForm">
+          <label>Date</label>
+          <input type="date" id="fDate" required />
 
-        <div class="row2">
-          <div>
-            <label>Petrol Rate (₹/L)</label>
-            <input type="number" step="0.01" id="fRate" placeholder="e.g. 105.41" required />
+          <div class="row2">
+            <div>
+              <label>Opening KM 🔒</label>
+              <input type="number" id="fOpen" placeholder="Auto" readonly required />
+            </div>
+            <div>
+              <label>Closing KM 🔒</label>
+              <input type="number" id="fClose" placeholder="Auto" readonly required />
+            </div>
           </div>
-          <div>
-            <label>Amount (₹)</label>
-            <input type="number" step="0.01" id="fAmount" placeholder="e.g. 500" required />
+
+          <div class="row2">
+            <div>
+              <label>Petrol Rate (₹/L)</label>
+              <input type="number" step="0.01" id="fRate" placeholder="e.g. 105.41" required />
+            </div>
+            <div>
+              <label>Amount (₹)</label>
+              <input type="number" step="0.01" id="fAmount" placeholder="e.g. 500" required />
+            </div>
           </div>
-        </div>
 
-        <div class="calc-box">
-          <span id="cKm">KM: 0</span>
-          <span id="cLit">Liters: 0.00</span>
-          <span id="cMil">Mileage: 0.00</span>
-        </div>
+          <div class="calc-box">
+            <span id="cKm">KM: 0</span>
+            <span id="cLit">Liters: 0.00</span>
+            <span id="cMil">Mileage: 0.00</span>
+          </div>
 
-        <button type="submit" class="submit-btn" id="fSubmit">Save Fuel Entry</button>
-        <div class="status" id="fStatus"></div>
-      </form>
+          <button type="submit" class="submit-btn" id="fSubmit">Save Fuel Entry</button>
+        </form>
+      </div>
+      <div class="status" id="fStatus"></div>
     </div>
 
-    <!-- SERVICE FORM -->
+    <!-- SERVICE TAB (COLLAPSIBLE DROPDOWN) -->
     <div id="serviceTab" class="card hidden">
-      <form id="serviceForm">
-        <label>Date</label>
-        <input type="date" id="sDate" required />
+      <button type="button" class="dropdown-toggle-btn" onclick="toggleServiceForm()">
+        <span>🔧 Add Service Entry (<span id="srvVehName">CT 110 X</span>)</span>
+        <span id="srvArrow">▾</span>
+      </button>
 
-        <div class="row2">
-          <div>
-            <label>Type</label>
-            <select id="sType">
-              <option value="oil">Mobil / Oil Change</option>
-              <option value="service">Full Service</option>
-              <option value="extra">Extra Kharcha</option>
-            </select>
+      <div id="serviceFormWrap" class="hidden" style="margin-top: 12px;">
+        <form id="serviceForm">
+          <label>Date</label>
+          <input type="date" id="sDate" required />
+
+          <div class="row2">
+            <div>
+              <label>Type</label>
+              <select id="sType">
+                <option value="oil">Mobil / Oil Change</option>
+                <option value="service">Full Service</option>
+                <option value="extra">Extra Kharcha</option>
+              </select>
+            </div>
+            <div>
+              <label>Meter KM</label>
+              <input type="number" id="sKm" placeholder="e.g. 12720" required />
+            </div>
           </div>
-          <div>
-            <label>Meter KM</label>
-            <input type="number" id="sKm" placeholder="e.g. 12720" required />
+
+          <!-- PARTS LIST SECTION -->
+          <div id="partsSection" style="margin-top: 12px;">
+            <label style="color:#94a3b8;">Parts / Work List (Optional — Total auto calculate hoga)</label>
+            <div id="partsList"></div>
+            <button type="button" class="btn-add-part" onclick="addPartRow()">+ Add Part / Item</button>
           </div>
-        </div>
 
-        <!-- PARTS LIST SECTION -->
-        <div id="partsSection" style="margin-top: 12px;">
-          <label style="color:#94a3b8;">Parts / Work List (Optional — Total auto calculate hoga)</label>
-          <div id="partsList"></div>
-          <button type="button" class="btn-add-part" onclick="addPartRow()">+ Add Part / Item</button>
-        </div>
+          <label>Cost (₹)</label>
+          <input type="number" step="0.01" id="sCost" placeholder="e.g. 450" required />
 
-        <label>Cost (₹)</label>
-        <input type="number" step="0.01" id="sCost" placeholder="e.g. 450" required />
+          <label>Note</label>
+          <input type="text" id="sNote" placeholder="e.g. Castrol 20W40 oil change" />
 
-        <label>Note</label>
-        <input type="text" id="sNote" placeholder="e.g. Castrol 20W40 oil change" />
-
-        <button type="submit" class="submit-btn" id="sSubmit">Save Service Entry</button>
-        <div class="status" id="sStatus"></div>
-      </form>
+          <button type="submit" class="submit-btn" id="sSubmit">Save Service Entry</button>
+        </form>
+      </div>
+      <div class="status" id="sStatus"></div>
     </div>
 
     <!-- DOCUMENT TAB (COLLAPSIBLE DROPDOWN) -->
@@ -392,7 +406,6 @@
       return `${day}/${m}/${y}`;
     }
 
-    // Exact Year, Month, Day difference nikalne ka function
     function getYMDString(fromDate, toDate) {
       let start = new Date(fromDate.getFullYear(), fromDate.getMonth(), fromDate.getDate());
       let end = new Date(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
@@ -427,6 +440,22 @@
     document.getElementById("fDate").value = today;
     document.getElementById("sDate").value = today;
 
+    function toggleFuelForm(forceOpen) {
+      const wrap = document.getElementById("fuelFormWrap");
+      const arrow = document.getElementById("fuelArrow");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : wrap.classList.contains("hidden");
+      wrap.classList.toggle("hidden", !shouldOpen);
+      arrow.textContent = shouldOpen ? "▴" : "▾";
+    }
+
+    function toggleServiceForm(forceOpen) {
+      const wrap = document.getElementById("serviceFormWrap");
+      const arrow = document.getElementById("srvArrow");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : wrap.classList.contains("hidden");
+      wrap.classList.toggle("hidden", !shouldOpen);
+      arrow.textContent = shouldOpen ? "▴" : "▾";
+    }
+
     function toggleDocForm(forceOpen) {
       const wrap = document.getElementById("docFormWrap");
       const arrow = document.getElementById("docArrow");
@@ -451,10 +480,10 @@
       document.getElementById("documentTab").classList.toggle("hidden", tab !== "document");
       document.getElementById("historyTab").classList.toggle("hidden", tab !== "history");
 
-      // Document tab kholne par form default band rahega jab tak user click na kare
-      if (tab === "document") {
-        toggleDocForm(false);
-      }
+      // Teeno tabs me form default band rahega jab tak user click na kare
+      if (tab === "fuel") toggleFuelForm(false);
+      if (tab === "service") toggleServiceForm(false);
+      if (tab === "document") toggleDocForm(false);
     }
 
     function switchHistorySub(type) {
@@ -471,6 +500,8 @@
       document.getElementById("fStatus").textContent = "";
       document.getElementById("sStatus").textContent = "";
       document.getElementById("dStatus").textContent = "";
+      toggleFuelForm(false);
+      toggleServiceForm(false);
       toggleDocForm(false);
       renderCurrentVehicle();
     }
@@ -702,6 +733,8 @@
       const fuel = allFuelData.filter(r => (r.vehicle || "CT 110 X") === currentVehicle);
       const service = allServiceData.filter(r => (r.vehicle || "CT 110 X") === currentVehicle);
 
+      document.getElementById("fuelVehName").textContent = currentVehicle;
+      document.getElementById("srvVehName").textContent = currentVehicle;
       document.getElementById("historyTitle").textContent = `${currentVehicle} Entries`;
 
       let totalSpend = 0, totalKm = 0, totalLit = 0;
@@ -815,6 +848,7 @@
         document.getElementById("fClose").value = "";
         document.getElementById("fAmount").value = "";
         updateCalc();
+        toggleFuelForm(false);
         setTimeout(loadData, 1000);
       } catch (err) {
         status.textContent = "❌ Error saving data. Check internet.";
@@ -885,6 +919,7 @@
         document.getElementById("sCost").value = "";
         document.getElementById("sNote").value = "";
         document.getElementById("partsList").innerHTML = "";
+        toggleServiceForm(false);
         setTimeout(loadData, 1000);
       } catch (err) {
         status.textContent = "❌ Error saving data.";
