@@ -118,6 +118,43 @@
   </style>
 </head>
 <body>
+  <!-- 4-Digit PIN Lock Screen -->
+  <div id="pinOverlay" style="position:fixed;inset:0;background:#0f172a;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;font-family:sans-serif;padding:20px;">
+    <h2 style="margin-bottom:8px;">🔒 Home Vehicle</h2>
+    <p style="color:#94a3b8;font-size:14px;margin-bottom:20px;">Aage badhne ke liye 4-digit PIN daalein</p>
+    <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="••••"
+      style="width:160px;text-align:center;font-size:28px;letter-spacing:8px;padding:10px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#fff;outline:none;" />
+    <button onclick="checkPin()"
+      style="margin-top:16px;width:160px;padding:12px;border:none;border-radius:10px;background:#10b981;color:#fff;font-size:16px;font-weight:bold;cursor:pointer;">
+      Unlock
+    </button>
+    <p id="pinError" style="color:#f87171;font-size:13px;margin-top:12px;min-height:18px;"></p>
+  </div>
+
+  <script>
+    const APP_PIN = "1234"; // 👈 Yahan apna 4-digit PIN badlein
+
+    // Agar pehle is phone par unlock ho chuka hai to dobara na puche
+    if (localStorage.getItem("hv_unlocked") === "true") {
+      document.getElementById("pinOverlay").style.display = "none";
+    }
+
+    function checkPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === APP_PIN) {
+        localStorage.setItem("hv_unlocked", "true");
+        document.getElementById("pinOverlay").style.display = "none";
+      } else {
+        document.getElementById("pinError").textContent = "Galat PIN! Dobara koshish karein.";
+        document.getElementById("pinInput").value = "";
+      }
+    }
+
+    document.getElementById("pinInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") checkPin();
+    });
+  </script>
+
   <header>
     <select id="vehicleSelect" class="vehicle-select" onchange="onVehicleChange()">
       <option value="CT 110 X">🏍️ CT 110 X Tracker</option>
